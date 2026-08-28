@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrewFares — Travel deals for people who fly for a living</title>
+<meta name="description" content="CrewFares curates flight, hotel, car and insurance deals through Travelpayouts, plus layover and non-rev guides for airline crew, staff, and the family and friends flying with them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --sky-50:#EEF3F8;
+    --paper:#FBFAF6;
+    --surface-alt:#E3EAF1;
+    --navy-900:#0E1A2B;
+    --navy-800:#152238;
+    --navy-700:#1C2E48;
+    --navy-600:#2A4362;
+    --amber-500:#E7A33E;
+    --amber-600:#C97F1E;
+    --amber-700:#A6660F;
+    --slate-500:#5B6B80;
+    --slate-300:#A9B7C6;
+
+    --bg:var(--sky-50);
+    --surface:var(--paper);
+    --surface-alt-c:var(--surface-alt);
+    --text:var(--navy-900);
+    --text-muted:var(--slate-500);
+    --accent:var(--amber-600);
+    --accent-strong:var(--amber-700);
+    --accent-ink:#2A1B04;
+    --border:rgba(14,26,43,0.14);
+    --nav-bg:var(--navy-900);
+    --nav-text:var(--sky-50);
+    --tile-bg:var(--navy-800);
+    --tile-text:var(--amber-500);
+    --shadow:0 1px 2px rgba(14,26,43,0.06), 0 8px 24px -12px rgba(14,26,43,0.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0A1420;
+      --surface:#122036;
+      --surface-alt-c:#17263F;
+      --text:#EAF1F8;
+      --text-muted:#93A6BC;
+      --accent:#E7A33E;
+      --accent-strong:#F0B25C;
+      --accent-ink:#1A1104;
+      --border:rgba(234,241,248,0.14);
+      --nav-bg:#070E17;
+      --nav-text:#EAF1F8;
+      --tile-bg:#0E1A2B;
+      --tile-text:#F0B25C;
+      --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A1420;
+    --surface:#122036;
+    --surface-alt-c:#17263F;
+    --text:#EAF1F8;
+    --text-muted:#93A6BC;
+    --accent:#E7A33E;
+    --accent-strong:#F0B25C;
+    --accent-ink:#1A1104;
+    --border:rgba(234,241,248,0.14);
+    --nav-bg:#070E17;
+    --nav-text:#EAF1F8;
+    --tile-bg:#0E1A2B;
+    --tile-text:#F0B25C;
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  }
+
+  /* ============ RESET / BASE ============ */
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{max-width:100%;display:block;}
+  a{color:inherit;}
+  h1,h2,h3{
+    font-family:"Big Shoulders Display","Arial Narrow",sans-serif;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    line-height:0.96;
+    text-wrap:balance;
+    margin:0;
+  }
+  .mono{
+    font-family:"IBM Plex Mono","SFMono-Regular",Menlo,monospace;
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.72rem;
+    font-weight:600;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--accent-strong);
+    display:flex;
+    align-items:center;
+    gap:0.6em;
+  }
+  .eyebrow::before{
+    content:"";
+    width:1.6em;
+    height:1px;
+    background:var(--accent);
+    display:inline-block;
+  }
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  section{padding:88px 0;}
+  @media (max-width:640px){ section{padding:56px 0;} }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:0.5em;
+    font-family:"IBM Plex Mono",monospace;
+    font-weight:600;
+    font-size:0.85rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:0.85em 1.5em;
+    border-radius:2px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+  .btn-primary{
+    background:var(--accent);
+    color:var(--accent-ink);
+  }
+  .btn-primary:hover{background:var(--accent-strong); transform:translateY(-1px);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--nav-text, var(--text));
+    border-color:currentColor;
+  }
+  .btn-ghost:hover{background:rgba(231,163,62,0.12); transform:translateY(-1px);}
+
+  /* ============ NAV ============ */
+  .nav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--nav-bg);
+    color:var(--nav-text);
+    border-bottom:1px solid rgba(234,241,248,0.12);
+  }
+  .nav-inner{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 24px;
+    height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:0.5em;
+    font-family:"Big Shoulders Display",sans-serif;
+    font-weight:800;
+    font-size:1.4rem;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    text-decoration:none;
+    color:var(--nav-text);
+  }
+  .brand-mark{
+    width:28px;height:28px;
+    border-radius:50%;
+    background:var(--accent);
+    color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+    flex:none;
+  }
+  .nav-links{
+    display:flex;
+    gap:28px;
+    list-style:none;
+    margin:0;padding:0;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .nav-links a{
+    text-decoration:none;
+    color:var(--nav-text);
+    opacity:0.82;
+    padding-bottom:4px;
+    border-bottom:1px solid transparent;
+    transition:opacity 0.15s ease, border-color 0.15s ease;
+  }
+  .nav-links a:hover{opacity:1; border-color:var(--accent);}
+  .nav-cta{display:flex; align-items:center; gap:16px;}
+  .nav-links-wrap{display:flex; align-items:center; gap:28px;}
+  @media (max-width:760px){
+    .nav-links{display:none;}
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    background:var(--nav-bg);
+    color:var(--nav-text);
+    padding:72px 0 96px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:56px;
+    align-items:center;
+  }
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr; gap:48px;}
+  }
+  .hero-eyebrow{color:var(--accent);}
+  .hero-eyebrow::before{background:var(--accent);}
+  .flap-line{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:20px 0 4px;
+  }
+  .flap-line:last-of-type{ margin-bottom:24px; }
+  .flap{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--tile-bg);
+    color:var(--tile-text);
+    font-family:"IBM Plex Mono",monospace;
+    font-weight:600;
+    font-size:clamp(1.3rem, 3.2vw, 2.1rem);
+    width:1em;
+    height:1.35em;
+    border-radius:3px;
+    position:relative;
+    box-shadow:inset 0 0 0 1px rgba(234,241,248,0.08);
+  }
+  .flap::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;top:50%;
+    height:1px;
+    background:rgba(10,20,32,0.55);
+  }
+  .flap.space{background:transparent; box-shadow:none; width:0.6em;}
+  .hero p.lede{
+    color:var(--slate-300);
+    font-size:1.05rem;
+    max-width:46ch;
+    margin:0 0 32px;
+  }
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+
+  /* boarding pass stub */
+  .stub{
+    background:var(--paper);
+    color:var(--navy-900);
+    border-radius:6px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    font-family:"IBM Plex Mono",monospace;
+  }
+  .stub-top{
+    padding:22px 24px 18px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px 20px;
+  }
+  .stub-field-label{
+    font-size:0.65rem;
+    letter-spacing:0.12em;
+    color:var(--slate-500);
+    text-transform:uppercase;
+    margin:0 0 3px;
+  }
+  .stub-field-value{
+    font-size:1rem;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .stub-route{
+    grid-column:1 / -1;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-family:"Big Shoulders Display",sans-serif;
+    font-size:2rem;
+    font-weight:800;
+    padding-top:6px;
+  }
+  .stub-route svg{width:22px;height:22px; color:var(--accent-strong); flex:none;}
+  .stub-perf{
+    position:relative;
+    height:0;
+    border-top:2px dashed var(--border);
+    margin:0 0;
+  }
+  .stub-perf::before,.stub-perf::after{
+    content:"";
+    position:absolute;
+    top:-9px;
+    width:18px;height:18px;
+    border-radius:50%;
+    background:var(--nav-bg);
+  }
+  .stub-perf::before{left:-33px;}
+  .stub-perf::after{right:-33px;}
+  .stub-bottom{
+    padding:16px 24px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+  }
+  .barcode{
+    display:flex;
+    gap:2px;
+    align-items:flex-end;
+    height:32px;
+  }
+  .barcode span{
+    display:block;
+    width:3px;
+    background:var(--navy-900);
+  }
+
+  /* ============ SECTION HEADERS ============ */
+  .sec-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    margin-bottom:40px;
+    flex-wrap:wrap;
+  }
+  .sec-head h2{font-size:clamp(1.9rem, 4vw, 2.8rem);}
+  .sec-head p{
+    color:var(--text-muted);
+    max-width:42ch;
+    margin:10px 0 0;
+  }
+
+  /* ============ DEALS BOARD ============ */
+  .board{
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+  .board-row{
+    display:grid;
+    grid-template-columns:96px 1.3fr 1.7fr 1fr;
+    gap:20px;
+    align-items:center;
+    padding:22px 26px;
+    border-bottom:1px solid var(--border);
+    transition:background 0.15s ease;
+  }
+  .board-row:last-child{border-bottom:none;}
+  .board-row:hover{background:var(--surface-alt-c);}
+  .board-row-head{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.68rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    padding:14px 26px;
+    background:var(--surface-alt-c);
+  }
+  .code-chip{
+    font-family:"IBM Plex Mono",monospace;
+    font-weight:600;
+    font-size:1.4rem;
+    letter-spacing:0.04em;
+    color:var(--accent-strong);
+  }
+  .board-cat{
+    font-family:"Big Shoulders Display",sans-serif;
+    font-weight:700;
+    font-size:1.25rem;
+    text-transform:uppercase;
+  }
+  .board-why{color:var(--text-muted); font-size:0.94rem;}
+  .widget-slot{
+    border:1.5px dashed var(--border);
+    border-radius:6px;
+    padding:10px 14px;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.68rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    white-space:normal;
+  }
+  .widget-slot .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--accent);
+    flex:none;
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:0.4;}
+    50%{opacity:1;}
+  }
+  @media (max-width:820px){
+    .board-row{grid-template-columns:1fr; gap:10px; text-align:left;}
+    .board-row-head{display:none;}
+  }
+
+  /* ============ GUIDES ============ */
+  .guides-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:22px;
+  }
+  @media (max-width:760px){ .guides-grid{grid-template-columns:1fr;} }
+  .guide-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:28px;
+    box-shadow:var(--shadow);
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .guide-card:hover{transform:translateY(-3px);}
+  .guide-num{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.72rem;
+    color:var(--accent-strong);
+    letter-spacing:0.1em;
+  }
+  .guide-card h3{
+    font-size:1.4rem;
+    margin:10px 0 12px;
+    text-transform:none;
+    letter-spacing:0;
+  }
+  .guide-card p{color:var(--text-muted); margin:0 0 18px; font-size:0.95rem;}
+  .guide-tag{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    border-top:1px solid var(--border);
+    padding-top:14px;
+    display:flex;
+    justify-content:space-between;
+  }
+
+  /* ============ ABOUT ============ */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:56px;
+    align-items:start;
+  }
+  @media (max-width:860px){ .about-grid{grid-template-columns:1fr;} }
+  .about-grid p{max-width:60ch; color:var(--text-muted);}
+  .about-grid p + p{margin-top:16px;}
+  .pillars{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .pillar{
+    display:flex;
+    gap:16px;
+    padding:18px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+  }
+  .pillar-mark{
+    font-family:"IBM Plex Mono",monospace;
+    font-weight:600;
+    color:var(--accent-strong);
+    flex:none;
+  }
+  .pillar h4{
+    margin:0 0 4px;
+    font-family:"Public Sans",sans-serif;
+    font-weight:700;
+    font-size:0.98rem;
+  }
+  .pillar p{margin:0; color:var(--text-muted); font-size:0.9rem;}
+
+  /* ============ JOIN ============ */
+  .join{
+    background:var(--nav-bg);
+    color:var(--nav-text);
+  }
+  .join .wrap{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+    align-items:center;
+  }
+  @media (max-width:820px){ .join .wrap{grid-template-columns:1fr;} }
+  .join p.lede{color:var(--slate-300); max-width:44ch;}
+  .join-form{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .join-form input[type="email"]{
+    flex:1;
+    min-width:220px;
+    padding:0.9em 1em;
+    border-radius:2px;
+    border:1px solid rgba(234,241,248,0.28);
+    background:rgba(234,241,248,0.06);
+    color:var(--nav-text);
+    font-family:"Public Sans",sans-serif;
+    font-size:0.95rem;
+  }
+  .join-form input::placeholder{color:var(--slate-300);}
+  .join-form input:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .join-note{font-size:0.78rem; color:var(--slate-300); margin-top:10px;}
+
+  /* ============ DISCLOSURE ============ */
+  .disclosure{
+    background:var(--surface-alt-c);
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+  }
+  .disclosure .wrap{max-width:860px;}
+  .disclosure p{color:var(--text-muted); font-size:0.94rem;}
+
+  /* ============ FOOTER ============ */
+  footer{padding:48px 0 40px;}
+  .foot-grid{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    flex-wrap:wrap;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--border);
+  }
+  .foot-links{
+    display:flex;
+    gap:24px;
+    list-style:none;
+    padding:0;margin:0;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:0.78rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+  .foot-links a{text-decoration:none; color:var(--text-muted);}
+  .foot-links a:hover{color:var(--accent-strong);}
+  .foot-bottom{
+    padding-top:20px;
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    font-size:0.82rem;
+    color:var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#home" class="brand"><span class="brand-mark">✈</span>CrewFares</a>
+    <div class="nav-links-wrap">
+      <ul class="nav-links">
+        <li><a href="#deals">Deals</a></li>
+        <li><a href="#guides">Guides</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#disclosure">Disclosure</a></li>
+      </ul>
+      <a href="#join" class="btn btn-primary">Join the crew list</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="home" class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow hero-eyebrow">Boarding pass · crew + family + friends</p>
+      <div class="flap-line" data-flap="TRAVEL DEALS FOR"></div>
+      <div class="flap-line" data-flap="PEOPLE WHO FLY"></div>
+      <div class="flap-line" data-flap="FOR A LIVING"></div>
+      <p class="lede">CrewFares rounds up flight, hotel, car and insurance deals worth your jump seat time — plus the layover intel and non-rev know-how that actual airline crew and ground staff trade in the galley. Built for you first, open to whoever's flying on your buddy pass.</p>
+      <div class="hero-actions">
+        <a href="#deals" class="btn btn-primary">See today's deal board</a>
+        <a href="#join" class="btn btn-ghost">Get the weekly brief</a>
+      </div>
+    </div>
+    <div class="stub" role="img" aria-label="Mock boarding pass reading passenger you, from wherever you are, to your next deal, gate deals, seat one A">
+      <div class="stub-top">
+        <div>
+          <p class="stub-field-label">Passenger</p>
+          <p class="stub-field-value">YOU</p>
+        </div>
+        <div>
+          <p class="stub-field-label">Status</p>
+          <p class="stub-field-value">CREW / STAFF / +1</p>
+        </div>
+        <div class="stub-route">
+          <span>WHEREVER</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M14 5l7 7-7 7"/></svg>
+          <span>NEXT DEAL</span>
+        </div>
+      </div>
+      <div class="stub-perf"></div>
+      <div class="stub-bottom">
+        <div>
+          <p class="stub-field-label">Gate</p>
+          <p class="stub-field-value">DEALS</p>
+        </div>
+        <div class="barcode" aria-hidden="true">
+          <span style="height:14px"></span><span style="height:26px"></span><span style="height:18px"></span><span style="height:30px"></span><span style="height:10px"></span><span style="height:22px"></span><span style="height:28px"></span><span style="height:16px"></span><span style="height:24px"></span><span style="height:12px"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="deals">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Departures</p>
+        <h2>Today's deal board</h2>
+      </div>
+      <p>Offers from our Travelpayouts partner network, organized the way crew actually shop — by what's next, not what's trending.</p>
+    </div>
+
+    <div class="board">
+      <div class="board-row board-row-head">
+        <span>Code</span><span>Category</span><span>Why it's here</span><span>Live offer</span>
+      </div>
+
+      <div class="board-row">
+        <span class="code-chip">FLT</span>
+        <span class="board-cat">Flights</span>
+        <span class="board-why">Fare search across hundreds of carriers and routes, filterable by layover length — because you know exactly what a bad layover costs.</span>
+        <span class="widget-slot"><span class="dot"></span>Travelpayouts flight widget</span>
+      </div>
+      <div class="board-row">
+        <span class="code-chip">HTL</span>
+        <span class="board-cat">Hotels</span>
+        <span class="board-why">Stays near crew bases and layover airports, from a proper rest to a family-holiday upgrade.</span>
+        <span class="widget-slot"><span class="dot"></span>Travelpayouts hotel widget</span>
+      </div>
+      <div class="board-row">
+        <span class="code-chip">CAR</span>
+        <span class="board-cat">Car rental</span>
+        <span class="board-why">Rentals for the reserve-day road trip, or getting the family around once you land.</span>
+        <span class="widget-slot"><span class="dot"></span>Travelpayouts car widget</span>
+      </div>
+      <div class="board-row">
+        <span class="code-chip">INS</span>
+        <span class="board-cat">Travel insurance</span>
+        <span class="board-why">Cover for the trips your staff-travel benefits don't touch — gear, cancellations, and the unpredictable stuff.</span>
+        <span class="widget-slot"><span class="dot"></span>Travelpayouts insurance link</span>
+      </div>
+      <div class="board-row">
+        <span class="code-chip">TUR</span>
+        <span class="board-cat">Tours &amp; activities</span>
+        <span class="board-why">Things worth doing on a 24-hour layover — not just things worth a selfie.</span>
+        <span class="widget-slot"><span class="dot"></span>Travelpayouts tours widget</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guides" style="background:var(--surface-alt-c);">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Gate info</p>
+        <h2>Guides for the jump seat and the layover</h2>
+      </div>
+      <p>The practical stuff — standby etiquette, packing, and what to actually do with a day you didn't plan for. Library is being built out; join the list below to get the first ones.</p>
+    </div>
+
+    <div class="guides-grid">
+      <article class="guide-card">
+        <p class="guide-num">GUIDE · 01</p>
+        <h3>Non-Rev 101: How Standby Travel Actually Works</h3>
+        <p>Priority codes, load factors, and the etiquette that keeps gate agents on your side — start here if buddy passes are new to your circle.</p>
+        <div class="guide-tag"><span>Staff travel</span><span>In progress</span></div>
+      </article>
+      <article class="guide-card">
+        <p class="guide-num">GUIDE · 02</p>
+        <h3>The One-Bag Layover Kit</h3>
+        <p>What actually fits in a carry-on for a four-day pairing, packed by people who've done the math on liquids limits one too many times.</p>
+        <div class="guide-tag"><span>Packing</span><span>In progress</span></div>
+      </article>
+      <article class="guide-card">
+        <p class="guide-num">GUIDE · 03</p>
+        <h3>24 Hours: A Layover City Series</h3>
+        <p>City-by-city guides built around real rest and real food — and getting back to the hotel before report time.</p>
+        <div class="guide-tag"><span>Layovers</span><span>In progress</span></div>
+      </article>
+      <article class="guide-card">
+        <p class="guide-num">GUIDE · 04</p>
+        <h3>Buddy Pass Etiquette for Family &amp; Friends</h3>
+        <p>The unwritten rules for flying on someone else's benefits — dress code, standby patience, and how to say thank you.</p>
+        <div class="guide-tag"><span>Family &amp; friends</span><span>In progress</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div>
+      <p class="eyebrow">Flight plan</p>
+      <h2 style="font-size:clamp(1.9rem, 4vw, 2.6rem); margin-bottom:20px;">Built by and for aviation people</h2>
+      <p>CrewFares exists because the good travel deals are scattered across a dozen sites, and none of them know what a report time is. We curate flight, hotel, car and insurance offers through the Travelpayouts partner network, and pair them with the practical knowledge crew already trade in the galley — layovers, non-rev tips, and what's actually worth doing with a day you didn't plan for.</p>
+      <p>It's built for cabin crew, pilots and ground staff first — and just as useful for the family and friends flying alongside you on a buddy pass.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar-mark mono">01</span>
+        <div><h4>Crew-first curation</h4><p>Deals filtered for people who fly constantly, not once a year.</p></div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-mark mono">02</span>
+        <div><h4>Family &amp; friends welcome</h4><p>Companion fares and buddy-pass trips get the same care.</p></div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-mark mono">03</span>
+        <div><h4>Deals, not fluff</h4><p>No pretending every offer is the best one we've ever seen.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="join" class="join">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow hero-eyebrow">Final call</p>
+      <h2 style="font-size:clamp(1.9rem, 4vw, 2.6rem); margin:14px 0 16px;">Get the weekly brief</h2>
+      <p class="lede">One email a week: the best fare and hotel offers live right now, plus whatever guide we just finished. No spam, no seat-back safety demo required.</p>
+    </div>
+    <div>
+      <form class="join-form" action="#" method="post" onsubmit="return false;">
+        <label for="email" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Email address</label>
+        <input id="email" type="email" placeholder="you@crewmail.com" required>
+        <button type="submit" class="btn btn-primary">Board</button>
+      </form>
+      <p class="join-note">Connect this form to your email provider (e.g. Mailchimp, ConvertKit) before launch — see the setup guide.</p>
+    </div>
+  </div>
+</section>
+
+<section id="disclosure" class="disclosure">
+  <div class="wrap">
+    <p class="eyebrow">Fine print</p>
+    <h3 style="text-transform:none; font-family:'Public Sans',sans-serif; font-weight:700; font-size:1.2rem; margin:12px 0 10px;">Affiliate disclosure</h3>
+    <p>CrewFares is a participant in the Travelpayouts affiliate network. Some links on this site are affiliate links, meaning we may earn a commission if you book through them, at no extra cost to you. We only feature offers we'd point a crew friend toward, and our recommendations aren't influenced by commission size. Prices and availability are set by the airlines, hotels and providers themselves and can change without notice. CrewFares is not affiliated with, endorsed by, or officially connected to any airline.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <a href="#home" class="brand"><span class="brand-mark" style="background:var(--accent); color:var(--accent-ink);">✈</span>CrewFares</a>
+      <ul class="foot-links">
+        <li><a href="#deals">Deals</a></li>
+        <li><a href="#guides">Guides</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#disclosure">Disclosure</a></li>
+        <li><a href="mailto:hello@crewfares.example">Contact</a></li>
+      </ul>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 CrewFares. Not affiliated with any airline.</span>
+      <span class="mono">hello@crewfares.example — replace before launch</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+    var lines = document.querySelectorAll('[data-flap]');
+
+    lines.forEach(function(line, lineIndex){
+      var target = line.getAttribute('data-flap');
+      var flaps = [];
+      for (var i = 0; i < target.length; i++){
+        var f = document.createElement('span');
+        var isSpace = target[i] === ' ';
+        f.className = 'flap' + (isSpace ? ' space' : '');
+        f.textContent = isSpace ? '' : target[i];
+        line.appendChild(f);
+        flaps.push(f);
+      }
+
+      if (reduce) return;
+
+      flaps.forEach(function(f, i){
+        if (f.classList.contains('space')) return;
+        var finalChar = target[i];
+        var ticks = 8 + Math.floor(Math.random() * 6);
+        var delay = lineIndex * 220 + i * 45;
+        var count = 0;
+        setTimeout(function(){
+          var iv = setInterval(function(){
+            count++;
+            if (count >= ticks){
+              f.textContent = finalChar;
+              clearInterval(iv);
+            } else {
+              f.textContent = chars[Math.floor(Math.random() * chars.length)];
+            }
+          }, 45);
+        }, delay);
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
